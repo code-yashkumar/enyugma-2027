@@ -46,6 +46,16 @@ const DEPARTMENTS: TeamDepartment[] = [
 
 const CORE_LEAD_PATTERN = /\b(lead|coordinator|general secretary)\b/i
 
+function optimizePhotoUrl(url: string): string {
+  if (!url.includes("res.cloudinary.com") || !url.includes("/upload/")) {
+    return url
+  }
+  const isHeic = /\.heic(\?|$)/i.test(url)
+  const transform = isHeic ? "f_jpg,q_auto,w_800,c_limit" : "f_auto,q_auto,w_800,c_limit"
+  const normalized = url.replace(/\/upload\/(?:[^/]*q_auto[^/]*\/)+/, "/upload/")
+  return normalized.replace("/upload/", `/upload/${transform}/`)
+}
+
 const DEFAULT_MEMBERS: TeamMember[] = [
   {
     id: "1",
@@ -170,6 +180,10 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     photoUrl:
       "https://res.cloudinary.com/crvfuoej/image/upload/v1798123352/lokesh-jha.jpg",
     frameTone: "bronze",
+    socials: {
+      email: "mailto:lokesh.250101087@iiitbh.ac.in",
+      linkedin: "https://www.linkedin.com/in/lokesh-kumar-jha-9a5768376/",
+    },
   },
   {
     id: "10",
@@ -190,7 +204,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     role: "Design Team",
     department: "Design",
     photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/f_auto,q_auto/v1798123779/himanshu.heic",
+      "https://res.cloudinary.com/crvfuoej/image/upload/v1798123779/himanshu.heic",
     frameTone: "bronze",
     socials: {
       email: "mailto:himanshu.250101070@iiitbh.ac.in",
@@ -203,7 +217,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     role: "Design Team",
     department: "Design",
     photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/f_auto,q_auto/v1798122328/anurag.heic",
+      "https://res.cloudinary.com/crvfuoej/image/upload/v1798122328/anurag.heic",
     frameTone: "bronze",
     socials: {
       email: "mailto:anurag.250103008@iiitbh.ac.in",
@@ -216,7 +230,7 @@ const DEFAULT_MEMBERS: TeamMember[] = [
     role: "Design Team",
     department: "Design",
     photoUrl:
-      "https://res.cloudinary.com/crvfuoej/image/upload/f_auto,q_auto/v1798123015/bhavna.heic",
+      "https://res.cloudinary.com/crvfuoej/image/upload/v1798123015/bhavna.heic",
     frameTone: "bronze",
     socials: {
       email: "mailto:bhavna.250101048@iiitbh.ac.in",
@@ -300,7 +314,7 @@ export function TeamPage({
           aria-label="Team members"
           className="mt-12 grid grid-cols-1 gap-x-10 gap-y-14 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {filtered.map((member, idx) => {
+          {filtered.map((member) => {
             const tone =
               activeDept !== "Core" &&
               member.showInCore !== false &&
@@ -313,13 +327,13 @@ export function TeamPage({
                   wall={WALLS[tone]}
                   className="border-4 border-haldi"
                 >
-                <img
-                  src={member.photoUrl}
-                  alt={member.name}
-                  loading={idx < 4 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="h-full w-full object-cover object-top"
-                />
+                  <img
+                    src={optimizePhotoUrl(member.photoUrl)}
+                    alt={member.name}
+                    loading="eager"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
               </ArchFrame>
 
               <h2 className="mt-4 font-heading text-3xl leading-tight text-haldi">
